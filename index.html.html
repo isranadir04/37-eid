@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>عيد الأضحى - كهرباء ٣٧</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Segoe UI', Tahoma, Arial, sans-serif;
+    background: #0a0a0f; color: #fff;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  /* SPLASH */
+  #splash {
+    position:fixed; inset:0; background:#0a0a0f;
+    display:flex; flex-direction:column; align-items:center; justify-content:center;
+    z-index:100; transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  #splash.hide { opacity:0; transform:scale(1.1); pointer-events:none; }
+  .logo-wrap { position:relative; width:140px; height:140px; margin-bottom:24px; }
+  .logo-ring {
+    position:absolute; inset:0; border-radius:50%;
+    border:3px solid transparent; border-top-color:#f5c518; border-right-color:#00d4ff;
+    animation:spin 1.5s linear infinite;
+  }
+  .logo-ring2 {
+    position:absolute; inset:14px; border-radius:50%;
+    border:2px solid transparent; border-bottom-color:#f5c518; border-left-color:#00d4ff;
+    animation:spin 2s linear infinite reverse;
+  }
+  .logo-inner {
+    position:absolute; inset:28px; border-radius:50%;
+    background:radial-gradient(circle,#1a1a2e,#0a0a1a);
+    display:flex; align-items:center; justify-content:center; font-size:42px;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .splash-title {
+    font-size:28px; font-weight:900;
+    background:linear-gradient(135deg,#f5c518,#00d4ff,#f5c518);
+    background-size:200% auto; -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    animation:shine 2s linear infinite; text-align:center;
+  }
+  @keyframes shine { to { background-position:200% center; } }
+  .splash-sub { font-size:14px; color:#888; letter-spacing:2px; text-align:center; margin-top:6px; }
+  .pulse-loader { margin-top:40px; display:flex; gap:6px; align-items:center; }
+  .pulse-dot {
+    width:8px; height:8px; border-radius:50%; background:#f5c518;
+    animation:pdot 1.2s ease-in-out infinite;
+  }
+  .pulse-dot:nth-child(2) { animation-delay:.2s; background:#00d4ff; }
+  .pulse-dot:nth-child(3) { animation-delay:.4s; }
+  @keyframes pdot { 0%,80%,100%{transform:scale(.6);opacity:.4} 40%{transform:scale(1);opacity:1} }
+
+  /* MAIN */
+  #main { display:none; min-height:100vh; padding:20px 16px 60px; position:relative; }
+  #main.show { display:block; }
+  .bg-grid {
+    position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image: linear-gradient(rgba(0,212,255,.03) 1px,transparent 1px),
+      linear-gradient(90deg,rgba(0,212,255,.03) 1px,transparent 1px);
+    background-size:40px 40px;
+  }
+  .particles { position:fixed; inset:0; pointer-events:none; z-index:0; overflow:hidden; }
+  .particle {
+    position:absolute; font-size:18px;
+    animation:float-up linear infinite; opacity:0;
+  }
+  @keyframes float-up {
+    0%{transform:translateY(110vh) rotate(0deg);opacity:0}
+    10%{opacity:1} 90%{opacity:.7}
+    100%{transform:translateY(-10vh) rotate(360deg);opacity:0}
+  }
+  .content { position:relative; z-index:1; max-width:420px; margin:0 auto; }
+
+  /* HEADER */
+  .eid-header { text-align:center; padding:30px 0 20px; }
+  .eid-icon { font-size:60px; animation:bounce 2s ease-in-out infinite; display:block; margin-bottom:12px; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-10px)} }
+  .eid-title {
+    font-size:32px; font-weight:900;
+    background:linear-gradient(135deg,#f5c518,#ffd700);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+    line-height:1.2; margin-bottom:6px;
+  }
+  .eid-subtitle { font-size:15px; color:#00d4ff; font-weight:600; letter-spacing:1px; }
+
+  /* CARD */
+  .card {
+    background:linear-gradient(135deg,rgba(255,255,255,.05),rgba(255,255,255,.02));
+    border:1px solid rgba(0,212,255,.2); border-radius:20px;
+    padding:24px 20px; margin:20px 0; position:relative; overflow:hidden;
+  }
+  .card::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background:linear-gradient(90deg,transparent,#f5c518,#00d4ff,transparent);
+    animation:scan 3s linear infinite;
+  }
+  @keyframes scan { 0%{transform:translateX(-100%)} 100%{transform:translateX(100%)} }
+  .message-text { font-size:17px; line-height:1.9; color:#e8e8e8; text-align:center; }
+  .highlight { color:#f5c518; font-weight:700; }
+  .highlight-blue { color:#00d4ff; font-weight:700; }
+  .electric-divider { text-align:center; margin:8px 0; font-size:20px; animation:flicker 2s ease-in-out infinite; }
+  @keyframes flicker {
+    0%,100%{opacity:1} 92%{opacity:1} 93%{opacity:.3} 94%{opacity:1} 96%{opacity:.2} 97%{opacity:1}
+  }
+
+  /* VOLTAGE BAR */
+  .voltage-bar {
+    background:rgba(0,212,255,.1); border:1px solid rgba(0,212,255,.2);
+    border-radius:10px; padding:12px 16px; margin:12px 0;
+    display:flex; align-items:center; gap:12px; font-size:13px; color:#00d4ff;
+  }
+  .volt-track { flex:1; height:6px; background:rgba(0,212,255,.15); border-radius:3px; overflow:hidden; }
+  .volt-fill {
+    height:100%; border-radius:3px;
+    background:linear-gradient(90deg,#00d4ff,#f5c518);
+    animation:vcharge 2s ease-in-out infinite alternate;
+  }
+  @keyframes vcharge { from{width:40%} to{width:100%} }
+
+  /* RECORDER SECTION */
+  .recorder-card {
+    background:linear-gradient(135deg,rgba(0,212,255,.08),rgba(245,197,24,.05));
+    border:2px solid rgba(0,212,255,.3); border-radius:20px;
+    padding:28px 20px; margin:20px 0; text-align:center;
+  }
+  .recorder-title { font-size:20px; font-weight:800; color:#fff; margin-bottom:6px; }
+  .recorder-sub { font-size:14px; color:#888; margin-bottom:24px; }
+
+  #recordBtn {
+    width:90px; height:90px; border-radius:50%;
+    background:linear-gradient(135deg,#e53935,#c62828);
+    border:none; cursor:pointer; font-size:36px;
+    box-shadow:0 0 30px rgba(229,57,53,.5), 0 4px 20px rgba(0,0,0,.4);
+    transition:transform .1s, box-shadow .2s;
+    animation:rec-pulse 2s ease-in-out infinite;
+    -webkit-tap-highlight-color:transparent;
+    display:flex; align-items:center; justify-content:center; margin:0 auto 16px;
+  }
+  #recordBtn.recording {
+    animation:rec-active .6s ease-in-out infinite alternate;
+    box-shadow:0 0 50px rgba(229,57,53,.9);
+  }
+  @keyframes rec-pulse {
+    0%,100%{box-shadow:0 0 20px rgba(229,57,53,.4)} 50%{box-shadow:0 0 40px rgba(229,57,53,.7)}
+  }
+  @keyframes rec-active {
+    from{transform:scale(1)} to{transform:scale(1.08)}
+  }
+  #recordBtn:active { transform:scale(.93); }
+
+  #recStatus { font-size:15px; color:#aaa; margin-bottom:16px; min-height:22px; }
+  #recStatus.active { color:#ff5252; font-weight:700; }
+  #recStatus.done { color:#69f0ae; font-weight:700; }
+
+  /* Timer */
+  #recTimer { font-size:28px; font-weight:900; color:#f5c518; font-variant-numeric:tabular-nums; min-height:36px; margin-bottom:12px; }
+
+  /* Waveform */
+  #waveform { margin:10px auto; display:none; align-items:center; justify-content:center; gap:3px; height:40px; }
+  #waveform.show { display:flex; }
+  .wave-bar {
+    width:4px; border-radius:2px;
+    background:linear-gradient(180deg,#00d4ff,#f5c518);
+    animation:wave-anim .8s ease-in-out infinite alternate;
+  }
+  .wave-bar:nth-child(odd) { animation-delay:.1s; }
+  .wave-bar:nth-child(3n) { animation-delay:.2s; }
+  @keyframes wave-anim { from{height:6px;opacity:.5} to{height:32px;opacity:1} }
+
+  /* Audio preview */
+  #audioPreview { display:none; width:100%; margin:14px 0; border-radius:10px; }
+  #audioPreview.show { display:block; }
+
+  /* Send button */
+  #sendBtn {
+    display:none; width:100%;
+    background:linear-gradient(135deg,#00c853,#00897b);
+    color:#fff; font-size:17px; font-weight:800;
+    padding:16px; border-radius:50px; border:none; cursor:pointer;
+    box-shadow:0 0 25px rgba(0,200,83,.4);
+    transition:transform .1s; margin-top:8px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  #sendBtn.show { display:block; }
+  #sendBtn:active { transform:scale(.96); }
+
+  #sendStatus { margin-top:12px; font-size:14px; min-height:20px; }
+  .send-ok { color:#69f0ae; font-weight:700; }
+  .send-err { color:#ff5252; }
+
+  /* WARNING */
+  .warning-card {
+    background:linear-gradient(135deg,rgba(255,60,0,.1),rgba(255,100,0,.05));
+    border:1px solid rgba(255,80,0,.3); border-radius:16px;
+    padding:20px; margin:20px 0; text-align:center; position:relative; overflow:hidden;
+  }
+  .warning-title { font-size:18px; font-weight:800; color:#ff6030; margin-bottom:10px; }
+  .warning-text { font-size:15px; color:#ccc; line-height:1.7; }
+  .zap-row { display:flex; justify-content:center; gap:12px; margin:10px 0; }
+  .zap { font-size:22px; animation:zap-f 1.5s ease-in-out infinite; }
+  .zap:nth-child(2){animation-delay:.3s} .zap:nth-child(3){animation-delay:.6s}
+  @keyframes zap-f { 0%,100%{transform:scale(1);filter:drop-shadow(0 0 4px #f5c518)} 50%{transform:scale(1.2);filter:drop-shadow(0 0 12px #f5c518)} }
+
+  .footer { text-align:center; padding:20px 0; color:#444; font-size:12px; }
+  .footer span { color:#00d4ff; }
+  .shake { animation:shake-a .3s ease; }
+  @keyframes shake-a {
+    0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px) rotate(-1deg)} 75%{transform:translateX(5px) rotate(1deg)}
+  }
+</style>
+</head>
+<body>
+
+<!-- Splash -->
+<div id="splash">
+  <div class="logo-wrap">
+    <div class="logo-ring"></div>
+    <div class="logo-ring2"></div>
+    <div class="logo-inner">⚡</div>
+  </div>
+  <div class="splash-title">كهرباء ٣٧</div>
+  <div class="splash-sub">ELECTRICAL ENGINEERING · BATCH 37</div>
+  <div class="pulse-loader">
+    <div class="pulse-dot"></div><div class="pulse-dot"></div><div class="pulse-dot"></div>
+  </div>
+</div>
+
+<!-- Main -->
+<div id="main">
+  <div class="bg-grid"></div>
+  <div class="particles" id="particles"></div>
+  <div class="content">
+
+    <div class="eid-header">
+      <span class="eid-icon">🐑</span>
+      <div class="eid-title">عيد أضحى مبارك</div>
+      <div class="eid-subtitle">⚡ كهرباء ٣٧ · هندسة كهربائية ⚡</div>
+    </div>
+
+    <div class="voltage-bar">
+      <span style="font-size:20px">🔋</span>
+      <div class="volt-track"><div class="volt-fill"></div></div>
+      <span style="font-weight:700;font-size:13px;min-width:60px;text-align:left">مستوى العيد: 🔥</span>
+    </div>
+
+    <div class="card">
+      <div class="message-text">
+        يا جماعة الخير <span class="highlight">كهرباء ٣٧</span> 😎
+        <br><br>
+        العيد دا ما دايرين رسائل <span class="highlight">Copy Paste</span> 👀
+        <br><br>
+        الداير يعايد يورينا <span class="highlight-blue">صوتو</span> 😭🎙️
+        <br><br>
+        <span style="font-size:13px;color:#888">— اللائحة الداخلية لدفعة كهرباء ٣٧ 📋</span>
+      </div>
+    </div>
+
+    <div class="electric-divider">⚡ ⚡ ⚡</div>
+
+    <!-- RECORDER -->
+    <div class="recorder-card">
+      <div class="recorder-title">🎙️ سجّل معايدتك هنا</div>
+      <div class="recorder-sub">اضغط الزر، اتكلم، وابعت — خلاص! 🚀</div>
+
+      <div id="recTimer"></div>
+
+      <div id="waveform">
+        <div class="wave-bar" style="height:10px"></div>
+        <div class="wave-bar" style="height:18px"></div>
+        <div class="wave-bar" style="height:26px"></div>
+        <div class="wave-bar" style="height:14px"></div>
+        <div class="wave-bar" style="height:30px"></div>
+        <div class="wave-bar" style="height:20px"></div>
+        <div class="wave-bar" style="height:10px"></div>
+        <div class="wave-bar" style="height:22px"></div>
+        <div class="wave-bar" style="height:16px"></div>
+        <div class="wave-bar" style="height:28px"></div>
+        <div class="wave-bar" style="height:12px"></div>
+        <div class="wave-bar" style="height:24px"></div>
+      </div>
+
+      <button id="recordBtn">🎙️</button>
+      <div id="recStatus">اضغط للتسجيل 👆</div>
+
+      <audio id="audioPreview" controls></audio>
+
+      <button id="sendBtn">📤 ابعت المعايدة للدفعة ⚡</button>
+      <div id="sendStatus"></div>
+    </div>
+
+    <!-- Warning -->
+    <div class="warning-card" id="warningCard">
+      <div class="warning-title">🚨 تحذير رسمي من إدارة الدفعة 🚨</div>
+      <div class="zap-row">
+        <span class="zap">⚡</span><span class="zap">⚡</span><span class="zap">⚡</span>
+      </div>
+      <div class="warning-text">
+        أي زول يرسل معايدة <strong style="color:#ff6030">كتابة بس</strong>
+        <br>عليه <strong style="color:#ff6030">مخالفة كهربائية فورية</strong> 🔌
+        <br><br>
+        <span style="font-size:13px;color:#888">القانون رقم ٣٧ لسنة ٢٠٢٥<br>«حماية الأذن من الصمت الرقمي»</span>
+      </div>
+    </div>
+
+    <div class="footer">
+      صُنع بـ ❤️ + ⚡ من <span>كهرباء ٣٧</span><br>
+      مش بحاجة كهرباء كتيرة — بس بحاجة صوتك 🎙️
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ===== CONFIG =====
+  const BOT_TOKEN = "8507329457:AAHPyJq7a7v3Vft90mXsBYpry_i_ncYdvS0";
+  const CHAT_ID   = "1729925929";
+  // ==================
+
+  // Splash
+  setTimeout(() => {
+    document.getElementById('splash').classList.add('hide');
+    setTimeout(() => {
+      document.getElementById('splash').style.display = 'none';
+      document.getElementById('main').classList.add('show');
+      spawnParticles();
+    }, 800);
+  }, 2800);
+
+  // Particles
+  function spawnParticles() {
+    const emojis = ['⚡','🔌','💡','🔋','⚙️','🐑','✨','🌙','⭐'];
+    const c = document.getElementById('particles');
+    function make() {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = emojis[Math.floor(Math.random()*emojis.length)];
+      p.style.left = Math.random()*100 + 'vw';
+      p.style.animationDuration = (8+Math.random()*12)+'s';
+      p.style.fontSize = (14+Math.random()*16)+'px';
+      c.appendChild(p);
+      setTimeout(()=>p.remove(), 20000);
+    }
+    for(let i=0;i<14;i++) setTimeout(make, i*300);
+    setInterval(make, 1800);
+  }
+
+  // Gyro tilt
+  if (window.DeviceOrientationEvent) {
+    window.addEventListener('deviceorientation', e => {
+      const x=(e.gamma||0)/30, y=(e.beta||0)/30;
+      document.querySelectorAll('.card,.recorder-card').forEach(c => {
+        c.style.transform = `perspective(600px) rotateY(${x}deg) rotateX(${-y}deg)`;
+        c.style.transition = 'transform .1s ease';
+      });
+    });
+  }
+
+  // Warning easter egg
+  document.getElementById('warningCard').addEventListener('click', function() {
+    this.classList.add('shake');
+    setTimeout(()=>this.classList.remove('shake'),400);
+    const r = document.createElement('div');
+    r.style.cssText='position:fixed;top:40%;left:50%;transform:translate(-50%,-50%);font-size:60px;z-index:999;pointer-events:none;';
+    r.textContent = ['🚨','⚡','🔌'][Math.floor(Math.random()*3)];
+    document.body.appendChild(r);
+    setTimeout(()=>r.remove(),800);
+  });
+
+  // ===== RECORDER =====
+  let mediaRecorder, audioChunks=[], isRecording=false, timerInterval, seconds=0, audioBlob=null;
+
+  const recordBtn  = document.getElementById('recordBtn');
+  const recStatus  = document.getElementById('recStatus');
+  const recTimer   = document.getElementById('recTimer');
+  const waveform   = document.getElementById('waveform');
+  const audioPreview = document.getElementById('audioPreview');
+  const sendBtn    = document.getElementById('sendBtn');
+  const sendStatus = document.getElementById('sendStatus');
+
+  function formatTime(s) {
+    const m = Math.floor(s/60).toString().padStart(2,'0');
+    return m+':'+( s%60).toString().padStart(2,'0');
+  }
+
+  recordBtn.addEventListener('click', async () => {
+    if (!isRecording) {
+      // Start
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+        audioChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        mediaRecorder.ondataavailable = e => audioChunks.push(e.data);
+        mediaRecorder.onstop = () => {
+          audioBlob = new Blob(audioChunks, {type:'audio/ogg; codecs=opus'});
+          const url = URL.createObjectURL(audioBlob);
+          audioPreview.src = url;
+          audioPreview.classList.add('show');
+          sendBtn.classList.add('show');
+          recStatus.textContent = '✅ التسجيل جاهز — استمع ثم ابعت!';
+          recStatus.className = 'done';
+          waveform.classList.remove('show');
+          recTimer.textContent = '';
+          stream.getTracks().forEach(t=>t.stop());
+        };
+        mediaRecorder.start();
+        isRecording = true;
+        seconds = 0;
+        recordBtn.textContent = '⏹️';
+        recordBtn.classList.add('recording');
+        recStatus.textContent = '🔴 جاري التسجيل... اتكلم!';
+        recStatus.className = 'active';
+        waveform.classList.add('show');
+        audioPreview.classList.remove('show');
+        sendBtn.classList.remove('show');
+        sendStatus.textContent = '';
+        recTimer.textContent = formatTime(0);
+        timerInterval = setInterval(()=>{ seconds++; recTimer.textContent=formatTime(seconds); },1000);
+      } catch(err) {
+        recStatus.textContent = '❌ ما قدر يوصل للميكروفون — اسمح للمتصفح';
+        recStatus.className = 'send-err';
+      }
+    } else {
+      // Stop
+      mediaRecorder.stop();
+      isRecording = false;
+      clearInterval(timerInterval);
+      recordBtn.textContent = '🎙️';
+      recordBtn.classList.remove('recording');
+    }
+  });
+
+  sendBtn.addEventListener('click', async () => {
+    if (!audioBlob) return;
+    sendBtn.disabled = true;
+    sendBtn.textContent = '⏳ جاري الإرسال...';
+    sendStatus.textContent = '';
+
+    try {
+      const formData = new FormData();
+      formData.append('chat_id', CHAT_ID);
+      formData.append('voice', audioBlob, 'eid_greeting.ogg');
+      formData.append('caption', '🎙️ معايدة جديدة من كهرباء ٣٧ ⚡🐑\n\nعيد أضحى مبارك!');
+
+      const res = await fetch(`https://api.telegram.org/bot${BOT_TOKEN}/sendVoice`, {
+        method:'POST', body: formData
+      });
+      const data = await res.json();
+
+      if (data.ok) {
+        sendStatus.innerHTML = '<span class="send-ok">✅ وصلت! عيد مبارك يا كهرباء ٣٧ 🎉⚡</span>';
+        sendBtn.textContent = '✅ تم الإرسال!';
+        sendBtn.style.background = 'linear-gradient(135deg,#555,#333)';
+        // confetti burst
+        for(let i=0;i<8;i++){
+          const p=document.createElement('div');
+          p.className='particle';
+          p.textContent=['🎉','⚡','🐑','⭐'][Math.floor(Math.random()*4)];
+          p.style.left=(20+Math.random()*60)+'vw';
+          p.style.animationDuration='3s';
+          p.style.fontSize='28px';
+          document.getElementById('particles').appendChild(p);
+          setTimeout(()=>p.remove(),3000);
+        }
+      } else {
+        throw new Error(data.description || 'فشل الإرسال');
+      }
+    } catch(err) {
+      sendStatus.innerHTML = `<span class="send-err">❌ ما وصلت: ${err.message}</span>`;
+      sendBtn.disabled = false;
+      sendBtn.textContent = '📤 حاول تاني ⚡';
+    }
+  });
+</script>
+</body>
+</html>
